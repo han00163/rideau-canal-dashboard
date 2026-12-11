@@ -1,8 +1,9 @@
 # Rideau Canal Skateway – Web Dashboard
 
 Part of the CST8916 final project: a real-time monitoring system for the Rideau Canal Skateway.
-Main documentation repository: `<link to rideau-canal-monitoring>`
-Live dashboard: `<App Service URL>`
+- Main documentation repository: [rideau-canal-monitoring](https://github.com/han00163/rideau-canal-monitoring)
+- Sensor simulator: [rideau-canal-sensor-simulation](https://github.com/han00163/rideau-canal-sensor-simulation)
+- **Live dashboard:** https://rideau-dashboard-han00163-ejemh6f2e0cyhnc6.mexicocentral-01.azurewebsites.net
 
 ## 1. Overview
 
@@ -38,7 +39,7 @@ The Cosmos DB key stays on the server; the browser only calls the dashboard's ow
 
 Windows PowerShell:
 ```powershell
-git clone <this repository URL>
+git clone https://github.com/han00163/rideau-canal-dashboard.git
 cd rideau-canal-dashboard
 py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
@@ -85,14 +86,15 @@ Full descriptions with example requests and responses: [docs/api-documentation.m
 
 1. **Create the web app:** Azure portal → App Services → **+ Create → Web App**
    - Resource group: `cst8916-final-rg`
-   - Name: e.g. `rideau-dashboard-<yourname>` (becomes part of the URL)
+   - Name: e.g. `rideau-dashboard-han00163` 
    - Publish: **Code** · Runtime stack: **Python 3.12** · Operating system: **Linux**
    - Region: same as Cosmos DB (Mexico Central)
    - Pricing plan: **Free F1**
 2. **Add app settings:** web app → Settings → **Environment variables** → App settings → add
    `COSMOS_ENDPOINT`, `COSMOS_KEY`, `COSMOS_DATABASE`, `COSMOS_CONTAINER` and
    `SCM_DO_BUILD_DURING_DEPLOYMENT = true`, then **Apply**.
-3. **Connect GitHub:** Deployment → **Deployment Center** → Source: **GitHub** → this repository, branch `main` → **Save**. Azure adds a GitHub Actions workflow to the repo; every push to `main` redeploys.
+3. **Connect GitHub:** Deployment → **Deployment Center** → Source: **GitHub** → this repository, branch `main`. Authentication type: **User-assigned identity** with a new identity (Azure creates a managed identity and federates it with GitHub through OIDC, so no Azure password is stored in GitHub) → **Save**. Azure commits a workflow file to `.github/workflows/`; run `git pull` locally afterwards. Every push to `main` now redeploys.
+   - If the first run fails at **Login to Azure** with *"No subscriptions found"*, the identity's role assignment has not spread yet: wait a few minutes and use **Re-run failed jobs**. (This happened in this project; the re-run succeeded.) If it keeps failing, check web app → **Access control (IAM)** for the identity with the **Website Contributor** role.
 4. **Startup:** App Service detects `app.py` and runs it with Gunicorn (`app:app`) automatically. If it doesn't, set Settings → Configuration → Startup Command to
    `gunicorn --bind=0.0.0.0 --timeout 600 app:app`.
 5. **Verify:** open `https://<app-name>.azurewebsites.net/health` (expect `"cosmosConfigured": true`), then `/api/latest`, then the page itself.
@@ -100,6 +102,9 @@ Full descriptions with example requests and responses: [docs/api-documentation.m
 Note: on the Free F1 plan the app sleeps when idle, so the first request after a pause can take 20–30 seconds.
 
 ## 7. Dashboard Features (details)
+
+Screenshots: [running locally](https://github.com/han00163/rideau-canal-monitoring/blob/main/screenshots/07-dashboard-local.png) · [deployed on Azure](https://github.com/han00163/rideau-canal-monitoring/blob/main/screenshots/08-dashboard-azure.png)
+
 
 | Feature | Where | Notes |
 |---|---|---|
@@ -118,9 +123,10 @@ Note: on the Free F1 plan the app sleeps when idle, so the first request after a
 | Status shows **Data delayed**, charts empty | No summaries in the last 12 min / hour: start the Stream Analytics job and the simulator, then wait for a 5-minute window to close |
 | Cards show data but charts don't appear | Chart.js loads from cdn.jsdelivr.net; check the browser console and network access |
 | Azure shows "Application Error" | Web app → Monitoring → **Log stream**; usually a missing package (check `requirements.txt`) or a startup command problem |
+| GitHub Actions: *"No subscriptions found"* at Login to Azure | The new managed identity's permission hasn't spread yet. Wait a few minutes, then **Re-run failed jobs** |
 | Deployment succeeded but old version shows | Hard-refresh the browser (Ctrl+F5); check the GitHub Actions run finished |
 
 ## AI Tools Disclosure
 - **Tool:** Claude (Anthropic)
 - **Purpose:** Drafting the backend, frontend, tests and documentation
-- **Extent:** <describe what you changed, tested and verified yourself>
+- **Extent:** the code, tests and documentation were drafted with AI assistance, then reviewed, run and tested by me: offline tests, local runs against my Cosmos DB, and the Azure deployment. 
