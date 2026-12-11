@@ -1,0 +1,145 @@
+/* AI disclosure: drafted with help from Claude (Anthropic); reviewed and tested by the student. */
+:root {
+  --ink: #1b2430;
+  --muted: #5b6676;
+  --line: #dfe5ec;
+  --bg: #f4f7fa;
+  --card: #ffffff;
+  --ice: #0b5cad;
+  --safe: #17703a;      --safe-bg: #e3f4e8;
+  --caution: #8a5a00;   --caution-bg: #fdf1d6;
+  --unsafe: #b42318;    --unsafe-bg: #fde7e5;
+  --neutral: #5b6676;   --neutral-bg: #eef1f5;
+  --radius: 12px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  line-height: 1.45;
+}
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 28px 32px 20px;
+  background: linear-gradient(180deg, #0b3d6e 0%, #0b5cad 100%);
+  color: #fff;
+}
+.top h1 { margin: 0; font-size: 1.8rem; font-weight: 600; letter-spacing: 0.01em; }
+.subtitle { margin: 4px 0 0; opacity: 0.85; }
+.refresh { display: flex; align-items: center; gap: 12px; font-size: 0.9rem; }
+.refresh #updated { opacity: 0.9; }
+
+main { max-width: 1200px; margin: 0 auto; padding: 24px 32px 40px; }
+
+/* Status colours: used ONLY for safety status, so their meaning stays clear. */
+.pill, .badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.safe    { color: var(--safe);    background: var(--safe-bg); }
+.caution { color: var(--caution); background: var(--caution-bg); }
+.unsafe  { color: var(--unsafe);  background: var(--unsafe-bg); }
+.neutral { color: var(--neutral); background: var(--neutral-bg); }
+.pill.live  { color: #fff; background: #17703a; }
+.pill.stale { color: #fff; background: #b42318; }
+
+.overall {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+  padding: 18px 24px;
+  border-radius: var(--radius);
+  border-left: 8px solid currentColor;
+}
+.overall .label { margin: 0; font-size: 0.85rem; color: var(--muted); }
+.overall-status { margin: 0; font-size: 1.9rem; font-weight: 700; }
+.overall-message { margin: 0; color: var(--ink); flex: 1; min-width: 240px; }
+
+.problem {
+  margin: 16px 0 0;
+  padding: 10px 14px;
+  border-radius: 8px;
+  color: var(--unsafe);
+  background: var(--unsafe-bg);
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;
+  margin-top: 20px;
+}
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  border-top: 6px solid var(--line);
+}
+.card.safe    { border-top-color: var(--safe); }
+.card.caution { border-top-color: var(--caution); }
+.card.unsafe  { border-top-color: var(--unsafe); }
+.card.safe, .card.caution, .card.unsafe { background: var(--card); color: var(--ink); }
+.card header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.card h2 { margin: 0; font-size: 1.15rem; }
+.card .badge { font-size: 0.9rem; padding: 4px 12px; }
+.ice { margin: 14px 0 0; color: var(--ice); }
+.ice .value { font-size: 2.6rem; font-weight: 700; line-height: 1; }
+.ice .unit { font-size: 1rem; color: var(--muted); }
+.range { margin: 4px 0 12px; font-size: 0.85rem; color: var(--muted); }
+.card dl { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; margin: 0; }
+.card dt { font-size: 0.78rem; color: var(--muted); }
+.card dd { margin: 0; font-weight: 600; }
+.window { margin: 14px 0 0; padding-top: 10px; border-top: 1px solid var(--line); font-size: 0.8rem; color: var(--muted); }
+.card.missing .ice .value { color: var(--muted); }
+
+.charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+  gap: 20px;
+  margin-top: 24px;
+}
+.chart-card {
+  margin: 0;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+}
+.chart-card h2 { margin: 0; font-size: 1.05rem; }
+.chart-card h2 span { font-weight: 400; color: var(--muted); }
+.chart-card figcaption p { margin: 2px 0 10px; font-size: 0.8rem; color: var(--muted); }
+.chart-box { position: relative; height: 280px; }
+
+.rules {
+  margin-top: 24px;
+  padding: 18px 20px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.rules h2 { margin: 0 0 8px; font-size: 1.05rem; }
+.rules ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.rules .badge { min-width: 72px; text-align: center; margin-right: 8px; }
+.rules p { margin: 12px 0 0; font-size: 0.85rem; color: var(--muted); }
+
+footer { text-align: center; padding: 0 0 28px; font-size: 0.8rem; color: var(--muted); }
+
+@media (max-width: 600px) {
+  .top, main { padding-left: 16px; padding-right: 16px; }
+  .charts { grid-template-columns: 1fr; }
+}

@@ -1,24 +1,22 @@
 # Python
 __pycache__/
 *.py[cod]
-*.pyo
-.env
+.venv/
 venv/
 env/
-.venv/
+antenv/
 
-# Local verification only
-/tests/
-
-# Secrets – NEVER commit connection strings
+# Secrets - the Cosmos DB key lives here. NEVER commit.
+.env
 .env.local
-secrets.sh
 
-# VS Code
+# Local test output
+/tests/output/
+
+# Editors and OS
 .vscode/
-
-# macOS
+.idea/
 .DS_Store
 
-# Azure deployment artifacts
+# Azure
 .azure/

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<!-- AI disclosure: drafted with help from Claude (Anthropic); reviewed and tested by the student. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rideau Canal Skateway – Live Ice Conditions</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <div>
+      <h1>Rideau Canal Skateway</h1>
+      <p class="subtitle">Live ice conditions · 5-minute summaries from three sensor locations</p>
+    </div>
+    <div class="refresh">
+      <span id="pipeline" class="pill neutral">Connecting…</span>
+      <span id="updated">Loading data…</span>
+    </div>
+  </header>
+
+  <main>
+    <section id="overall" class="overall neutral" aria-live="polite">
+      <div>
+        <p class="label">Overall skateway status</p>
+        <p id="overall-status" class="overall-status">—</p>
+      </div>
+      <p id="overall-message" class="overall-message">Waiting for the first update.</p>
+    </section>
+
+    <p id="problem" class="problem" hidden></p>
+
+    <section class="cards" id="cards" aria-label="Locations">
+      <!-- One card per location, filled in by app.js -->
+    </section>
+
+    <section class="charts">
+      <figure class="chart-card">
+        <figcaption>
+          <h2>Average ice thickness <span>(cm, last hour)</span></h2>
+          <p>Dashed lines: 30 cm needed for Safe, 25 cm for Caution</p>
+        </figcaption>
+        <div class="chart-box"><canvas id="ice-chart" aria-label="Ice thickness over the last hour" role="img"></canvas></div>
+      </figure>
+      <figure class="chart-card">
+        <figcaption>
+          <h2>Average surface temperature <span>(°C, last hour)</span></h2>
+          <p>Dashed lines: −2 °C or colder for Safe, 0 °C or colder for Caution</p>
+        </figcaption>
+        <div class="chart-box"><canvas id="temp-chart" aria-label="Surface temperature over the last hour" role="img"></canvas></div>
+      </figure>
+    </section>
+
+    <section class="rules">
+      <h2>How the safety status is decided</h2>
+      <ul>
+        <li><span class="badge safe">Safe</span> average ice ≥ 30 cm <strong>and</strong> average surface temperature ≤ −2 °C</li>
+        <li><span class="badge caution">Caution</span> average ice ≥ 25 cm <strong>and</strong> average surface temperature ≤ 0 °C</li>
+        <li><span class="badge unsafe">Unsafe</span> all other conditions</li>
+      </ul>
+      <p>Each value is calculated by Azure Stream Analytics over a 5-minute tumbling window and stored in Azure Cosmos DB. This page refreshes every 30 seconds.</p>
+    </section>
+  </main>
+
+  <footer>CST8916 Final Project · Real-time monitoring system for the Rideau Canal Skateway</footer>
+
+  <template id="card-template">
+    <article class="card">
+      <header>
+        <h2 class="name"></h2>
+        <span class="badge"></span>
+      </header>
+      <p class="ice"><span class="value"></span><span class="unit"> cm ice</span></p>
+      <p class="range"></p>
+      <dl>
+        <div><dt>Surface temp</dt><dd class="surface"></dd></div>
+        <div><dt>Max snow</dt><dd class="snow"></dd></div>
+        <div><dt>Air temp</dt><dd class="air"></dd></div>
+        <div><dt>Readings</dt><dd class="count"></dd></div>
+      </dl>
+      <p class="window"></p>
+    </article>
+  </template>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
